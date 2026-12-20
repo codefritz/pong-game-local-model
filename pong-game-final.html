@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic Pong Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #2c3e50;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 800px;
+            height: 500px;
+        }
+
+        #gameCanvas {
+            background-color: #000;
+            border: 2px solid #3498db;
+        }
+
+        #scoreDisplay {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        #speedDisplay {
+            position: absolute;
+            top: 60px;
+            width: 100%;
+            text-align: center;
+            color: #f1c40f;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: #ecf0f1;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="scoreDisplay">Player: 0 | Computer: 0</div>
+        <div id="speedDisplay">Ball Speed: 0%</div>
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        <div id="instructions">Use Up/Down arrow keys to move your paddle | SPACE to pause</div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+
+        // Game state
+        const gameState = {
+            playerScore: 0,
+            computerScore: 0,
+            playerPaddle: {
+                x: 20,
+                y: canvas.height / 2 - 60,
+                width: 15,
+                height: 120,
+                speed: 150 // pixels per second
+            },
+            computerPaddle: {
+                x: canvas.width - 35,
+                y: canvas.height / 2 - 60,
+                width: 15,
+                height: 120,
+                speed: 100 // pixels per second (slower than player)
+            },
+            ball: {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                radius: 10,
+                speed: 100, // pixels per second (initial speed = 0%)
+                dx: 1,
+                dy: 1
+            },
+            keys: {
+                up: false,
+                down: false
+            },
+            isPaused: false
+        };
+
+        // Handle keyboard input
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') gameState.keys.up = true;
+            if (e.key === 'ArrowDown') gameState.keys.down = true;
+            if (e.key === ' ') {
+                e.preventDefault(); // Prevent space from scrolling page
+                gameState.isPaused = !gameState.isPaused;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowUp') gameState.keys.up = false;
+            if (e.key === 'ArrowDown') gameState.keys.down = false;
+        });
+
+        // Update game state
+        function update(deltaTime) {
+            // Don't update if game is paused
+            if (gameState.isPaused) return;
+
+            // Move player paddle
+            if (gameState.keys.up && gameState.playerPaddle.y > 0) {
+                gameState.playerPaddle.y -= gameState.playerPaddle.speed * deltaTime;
+            }
+            if (gameState.keys.down && gameState.playerPaddle.y < canvas.height - gameState.playerPaddle.height) {
+                gameState.playerPaddle.y += gameState.playerPaddle.speed * deltaTime;
+            }
+
+            // Move computer paddle (simple AI)
+            const computerPaddleCenter = gameState.computerPaddle.y + gameState.computerPaddle.height / 2;
+            const ballCenter = gameState.ball.y;
+            const diff = ballCenter - computerPaddleCenter;
+
+            if (Math.abs(diff) > 10) {
+                if (diff > 0) {
+                    gameState.computerPaddle.y += gameState.computerPaddle.speed * deltaTime;
+                } else {
+                    gameState.computerPaddle.y -= gameState.computerPaddle.speed * deltaTime;
+                }
+            }
+
+            // Keep computer paddle within bounds
+            if (gameState.computerPaddle.y < 0) gameState.computerPaddle.y = 0;
+            if (gameState.computerPaddle.y > canvas.height - gameState.computerPaddle.height) {
+                gameState.computerPaddle.y = canvas.height - gameState.computerPaddle.height;
+            }
+
+            // Move ball
+            gameState.ball.x += gameState.ball.dx * gameState.ball.speed * deltaTime;
+            gameState.ball.y += gameState.ball.dy * gameState.ball.speed * deltaTime;
+
+            // Ball collision with top and bottom walls
+            if (gameState.ball.y - gameState.ball.radius < 0 || gameState.ball.y + gameState.ball.radius > canvas.height) {
+                gameState.ball.dy = -gameState.ball.dy;
+            }
+
+            // Ball collision with paddles
+            // Player paddle collision
+            if (
+                gameState.ball.x - gameState.ball.radius < gameState.playerPaddle.x + gameState.playerPaddle.width &&
+                gameState.ball.y > gameState.playerPaddle.y &&
+                gameState.ball.y < gameState.playerPaddle.y + gameState.playerPaddle.height &&
+                gameState.ball.dx < 0
+            ) {
+                // Calculate hit position relative to center of paddle (-1 to 1)
+                const hitPosition = (gameState.ball.y - (gameState.playerPaddle.y + gameState.playerPaddle.height / 2)) / (gameState.playerPaddle.height / 2);
+
+                // Change angle based on where ball hits the paddle
+                const angle = hitPosition * 0.8; // Max 45 degree angle
+                const speedIncrease = 0.1; // Increase speed by 10%
+
+                // Randomly change angle by up to 3%
+                const angleChange = (Math.random() - 0.5) * 0.06; // -3% to +3%
+                const newAngle = angle + angleChange;
+
+                // Update ball direction and speed
+                gameState.ball.dx = Math.abs(gameState.ball.dx); // Ensure it's moving right
+                gameState.ball.dy = newAngle;
+                gameState.ball.speed *= (1 + speedIncrease);
+            }
+
+            // Computer paddle collision
+            if (
+                gameState.ball.x + gameState.ball.radius > gameState.computerPaddle.x &&
+                gameState.ball.y > gameState.computerPaddle.y &&
+                gameState.ball.y < gameState.computerPaddle.y + gameState.computerPaddle.height &&
+                gameState.ball.dx > 0
+            ) {
+                // Calculate hit position relative to center of paddle (-1 to 1)
+                const hitPosition = (gameState.ball.y - (gameState.computerPaddle.y + gameState.computerPaddle.height / 2)) / (gameState.computerPaddle.height / 2);
+
+                // Change angle based on where ball hits the paddle
+                const angle = hitPosition * 0.8; // Max 45 degree angle
+                const speedIncrease = 0.1; // Increase speed by 10%
+
+                // Randomly change angle by up to 3%
+                const angleChange = (Math.random() - 0.5) * 0.06; // -3% to +3%
+                const newAngle = angle + angleChange;
+
+                // Update ball direction and speed
+                gameState.ball.dx = -Math.abs(gameState.ball.dx); // Ensure it's moving left
+                gameState.ball.dy = newAngle;
+                gameState.ball.speed *= (1 + speedIncrease);
+            }
+
+            // Scoring
+            if (gameState.ball.x < 0) {
+                gameState.computerScore++;
+                resetBall();
+            } else if (gameState.ball.x > canvas.width) {
+                gameState.playerScore++;
+                resetBall();
+            }
+
+            // Update score display
+            scoreDisplay.textContent = `Player: ${gameState.playerScore} | Computer: ${gameState.computerScore}`;
+
+            // Increase speed every 5 points
+            if (gameState.playerScore % 5 === 0 && gameState.playerScore > 0) {
+                gameState.ball.speed = 100 + (gameState.playerScore / 5) * 10;
+            }
+            if (gameState.computerScore % 5 === 0 && gameState.computerScore > 0) {
+                gameState.ball.speed = 100 + (gameState.computerScore / 5) * 10;
+            }
+        }
+
+        // Reset ball to center
+        function resetBall() {
+            gameState.ball.x = canvas.width / 2;
+            gameState.ball.y = canvas.height / 2;
+
+            // Random direction
+            const angle = (Math.random() - 0.5) * 0.8; // -0.4 to 0.4 radians
+            const direction = Math.random() > 0.5 ? 1 : -1;
+
+            gameState.ball.dx = direction * 1;
+            gameState.ball.dy = angle;
+        }
+
+        // Render game
+        function render() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw center line (dashed)
+            ctx.strokeStyle = '#fff';
+            ctx.setLineDash([10, 15]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw paddles
+            ctx.fillStyle = '#3498db';
+            ctx.fillRect(gameState.playerPaddle.x, gameState.playerPaddle.y, gameState.playerPaddle.width, gameState.playerPaddle.height);
+            ctx.fillRect(gameState.computerPaddle.x, gameState.computerPaddle.y, gameState.computerPaddle.width, gameState.computerPaddle.height);
+
+            // Draw ball
+            ctx.fillStyle = '#ecf0f1';
+            ctx.beginPath();
+            ctx.arc(gameState.ball.x, gameState.ball.y, gameState.ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw pause message if paused
+            if (gameState.isPaused) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(canvas.width/2 - 100, canvas.height/2 - 30, 200, 60);
+                ctx.fillStyle = '#fff';
+                ctx.font = '24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('PAUSED', canvas.width/2, canvas.height/2 + 10);
+            }
+        }
+
+        // Game loop
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            const deltaTime = (timestamp - lastTime) / 1000; // Convert to seconds
+            lastTime = timestamp;
+
+            update(deltaTime);
+            render();
+
+            // Update speed display (initial speed is 100px/sec, max is 200px/sec for 100%)
+            const minSpeed = 100;
+            const maxSpeed = 200;
+            const speedPercent = Math.min(100, ((gameState.ball.speed - minSpeed) / (maxSpeed - minSpeed)) * 100);
+            document.getElementById('speedDisplay').textContent = `Ball Speed: ${Math.round(speedPercent)}%`;
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game
+        resetBall();
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
