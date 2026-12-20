@@ -90,6 +90,13 @@ The game is optimized for mobile devices with touch controls:
 - The game automatically detects mobile devices and switches to touch mode
 - All existing features work on mobile including boost, speed display, and win detection
 
+### Testing Mobile Controls
+To test mobile controls on desktop:
+1. Open browser developer tools
+2. Enable device toolbar (usually Ctrl+Shift+M or Cmd+Shift+M)
+3. Select a mobile device or use responsive mode
+4. The touch controls should appear at the bottom of the screen
+
 ## License
 
 MIT
