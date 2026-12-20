@@ -34,10 +34,14 @@ This is an enhanced Pong game implementation with multiple advanced features bui
 - `pong-game-enhanced.html`: Main game file containing all HTML, CSS, and JavaScript
 
 ## Version History
-- v1.6: Added win detection and overlay, boost system improvements, enhanced 3D ball effect
+- v1.6: Added win detection and overlay, boost system improvements, enhanced 3D ball effect, mobile optimization, version hint
 - v1.5: Added boost system with consumption and refill mechanics
 - v1.4: Added speed bar display
 - v1.3: Added 3D ball effect and responsive field
+
+## Version Management
+Always remember to increase the version number when making significant changes to the game.
+The version hint is displayed in the UI to remind developers of this practice.
 
 ## Requirements
 - Modern web browser with HTML5 Canvas support
