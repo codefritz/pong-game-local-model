@@ -11,6 +11,17 @@ A fully enhanced Pong game implementation that can work offline with local AI mo
 - **Win Detection**: Game ends when a player reaches 10 points
 - **Win Overlay**: Clear victory messages with restart instructions
 - **Local Model Integration**: Server-based architecture ready for local AI models
+- **Mobile Optimized**: Touch controls for mobile devices
+
+## Features
+
+- **Responsive Game Field**: 90% of screen dimensions
+- **Enhanced 3D Ball Effect**: Ball size varies based on position with dramatic scaling (0.1 to 1.0)
+- **Visual Speed Display**: Speed shown as a colored progress bar
+- **Boost System**: Press Shift to activate boost for faster movement
+- **Win Detection**: Game ends when a player reaches 10 points
+- **Win Overlay**: Clear victory messages with restart instructions
+- **Local Model Integration**: Server-based architecture ready for local AI models
 
 ## Getting Started
 
@@ -70,6 +81,14 @@ pong-game-local-model/
 ├── AGENT.MD                    # Project documentation
 └── README.md                   # This file
 ```
+
+## Mobile Support
+
+The game is optimized for mobile devices with touch controls:
+- On mobile devices, touch controls appear at the bottom of the screen
+- Use the up/down buttons to move your paddle
+- The game automatically detects mobile devices and switches to touch mode
+- All existing features work on mobile including boost, speed display, and win detection
 
 ## License
 
