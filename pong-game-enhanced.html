@@ -141,6 +141,41 @@
             text-shadow: 0 0 5px rgba(0,0,0,0.8);
             z-index: 10;
         }
+
+        /* Mobile touch controls */
+        .control-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(52, 152, 219, 0.7);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+            pointer-events: auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .control-btn:active {
+            background: rgba(41, 128, 185, 0.9);
+        }
+
+        /* Responsive design for mobile */
+        @media (max-width: 768px) {
+            #mobileControls {
+                display: flex !important;
+            }
+
+            .control-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -161,9 +196,13 @@
         <div id="versionTag">Pong Game v1.6</div>
         <div id="modelInfo" style="position: absolute; top: 5px; width: 100%; text-align: center; color: #f1c40f; font-size: 12px; font-weight: bold;">Local Model Ready</div>
         <div id="mobileNotice" style="position: absolute; top: 25px; width: 100%; text-align: center; color: #3498db; font-size: 12px; font-weight: bold;">Mobile Optimized - Touch Controls Available</div>
-        <div id="versionHint" style="position: absolute; top: 45px; width: 100%; text-align: center; color: #95a5a6; font-size: 10px; font-weight: normal;">HINT: Always increase version number when making changes</div>
         <div id="mobileTestIndicator" style="position: absolute; top: 65px; width: 100%; text-align: center; color: #7f8c8d; font-size: 10px; font-weight: normal; display: none;">[Mobile Controls: Visible on mobile devices]</div>
-        <div id="versionHint" style="position: absolute; top: 45px; width: 100%; text-align: center; color: #95a5a6; font-size: 10px; font-weight: normal;">HINT: Always increase version number when making changes</div>
+    </div>
+
+    <!-- Mobile touch controls -->
+    <div id="mobileControls" style="position: fixed; bottom: 20px; width: 100%; display: none; justify-content: space-between; padding: 0 20px; pointer-events: none;">
+        <div class="control-btn up-btn" id="upBtn">↑</div>
+        <div class="control-btn down-btn" id="downBtn">↓</div>
     </div>
 
     <script>
@@ -236,6 +275,81 @@
             if (e.key === 'ArrowUp') gameState.keys.up = false;
             if (e.key === 'ArrowDown') gameState.keys.down = false;
             if (e.key === 'Shift') gameState.keys.shift = false;
+        });
+
+        // Mobile touch controls implementation
+        const upBtn = document.getElementById('upBtn');
+        const downBtn = document.getElementById('downBtn');
+        const mobileControls = document.getElementById('mobileControls');
+
+        // Detect mobile devices and show touch controls
+        function detectMobileDevice() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            return isMobile;
+        }
+
+        // Show/hide mobile controls based on device type
+        if (detectMobileDevice()) {
+            mobileControls.style.display = 'flex';
+            document.getElementById('mobileTestIndicator').style.display = 'block';
+        } else {
+            // For desktop testing, show controls in responsive mode
+            const isTestingMobile = window.innerWidth <= 768;
+            if (isTestingMobile) {
+                mobileControls.style.display = 'flex';
+                document.getElementById('mobileTestIndicator').style.display = 'block';
+            }
+        }
+
+        // Also check for touch capability to show controls on touch devices
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+            mobileControls.style.display = 'flex';
+            document.getElementById('mobileTestIndicator').style.display = 'block';
+        }
+
+        // Touch control event listeners for mobile
+        upBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            gameState.keys.up = true;
+        });
+
+        upBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            gameState.keys.up = false;
+        });
+
+        upBtn.addEventListener('mousedown', (e) => {
+            gameState.keys.up = true;
+        });
+
+        upBtn.addEventListener('mouseup', (e) => {
+            gameState.keys.up = false;
+        });
+
+        upBtn.addEventListener('mouseleave', (e) => {
+            gameState.keys.up = false;
+        });
+
+        downBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            gameState.keys.down = true;
+        });
+
+        downBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            gameState.keys.down = false;
+        });
+
+        downBtn.addEventListener('mousedown', (e) => {
+            gameState.keys.down = true;
+        });
+
+        downBtn.addEventListener('mouseup', (e) => {
+            gameState.keys.down = false;
+        });
+
+        downBtn.addEventListener('mouseleave', (e) => {
+            gameState.keys.down = false;
         });
 
         // Update game state
