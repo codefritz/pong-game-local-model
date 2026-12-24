@@ -211,6 +211,9 @@
         const ctx = canvas.getContext('2d');
         const scoreDisplay = document.getElementById('scoreDisplay');
 
+        // Particle system for TRON effects
+        const particles = [];
+
         // Game state
         const gameState = {
             playerScore: 0,
@@ -250,6 +253,40 @@
                 maxRefill: 10 // number of movements to fully refill
             }
         };
+
+        // Particle class for TRON effects
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = Math.random() * 6 - 3;
+                this.color = color;
+                this.life = 100;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life--;
+                this.size *= 0.95;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Create particles at collision point
+        function createParticles(x, y, color) {
+            for (let i = 0; i < 15; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
 
         // Handle keyboard input
         document.addEventListener('keydown', (e) => {
@@ -532,9 +569,22 @@
 
         // Render game with 3D effect
         function render() {
-            // Clear canvas
+            // Clear canvas with dark background
             ctx.fillStyle = '#000';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw TRON-style grid pattern
+            drawTronGrid();
+
+            // Update and draw particles
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
 
             // Draw center line (dashed)
             ctx.strokeStyle = '#fff';
@@ -545,15 +595,15 @@
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Draw paddles with gradient for 3D effect
+            // Draw paddles with TRON-like 3D effect
             const playerPaddleGradient = ctx.createLinearGradient(
                 gameState.playerPaddle.x,
                 gameState.playerPaddle.y,
                 gameState.playerPaddle.x + gameState.playerPaddle.width,
                 gameState.playerPaddle.y + gameState.playerPaddle.height
             );
-            playerPaddleGradient.addColorStop(0, '#3498db');
-            playerPaddleGradient.addColorStop(1, '#1a5276');
+            playerPaddleGradient.addColorStop(0, '#00ffff');  // Bright cyan
+            playerPaddleGradient.addColorStop(1, '#00bfff');  // Blue
 
             const computerPaddleGradient = ctx.createLinearGradient(
                 gameState.computerPaddle.x,
@@ -561,18 +611,38 @@
                 gameState.computerPaddle.x + gameState.computerPaddle.width,
                 gameState.computerPaddle.y + gameState.computerPaddle.height
             );
-            computerPaddleGradient.addColorStop(0, '#3498db');
-            computerPaddleGradient.addColorStop(1, '#1a5276');
+            computerPaddleGradient.addColorStop(0, '#00ffff');  // Bright cyan
+            computerPaddleGradient.addColorStop(1, '#00bfff');  // Blue
 
-            // Draw player paddle
+            // Draw player paddle with glow effect
+            ctx.fillStyle = 'rgba(0, 255, 255, 0.3)';  // Glow effect
+            ctx.fillRect(gameState.playerPaddle.x - 2, gameState.playerPaddle.y - 2,
+                        gameState.playerPaddle.width + 4, gameState.playerPaddle.height + 4);
+
+            // Draw player paddle with gradient
             ctx.fillStyle = playerPaddleGradient;
             ctx.fillRect(gameState.playerPaddle.x, gameState.playerPaddle.y, gameState.playerPaddle.width, gameState.playerPaddle.height);
 
-            // Draw computer paddle
+            // Add neon border to player paddle
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(gameState.playerPaddle.x, gameState.playerPaddle.y, gameState.playerPaddle.width, gameState.playerPaddle.height);
+
+            // Draw computer paddle with glow effect
+            ctx.fillStyle = 'rgba(0, 255, 255, 0.3)';  // Glow effect
+            ctx.fillRect(gameState.computerPaddle.x - 2, gameState.computerPaddle.y - 2,
+                        gameState.computerPaddle.width + 4, gameState.computerPaddle.height + 4);
+
+            // Draw computer paddle with gradient
             ctx.fillStyle = computerPaddleGradient;
             ctx.fillRect(gameState.computerPaddle.x, gameState.computerPaddle.y, gameState.computerPaddle.width, gameState.computerPaddle.height);
 
-            // Draw ball with 3D effect
+            // Add neon border to computer paddle
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(gameState.computerPaddle.x, gameState.computerPaddle.y, gameState.computerPaddle.width, gameState.computerPaddle.height);
+
+            // Draw ball with TRON-like 3D effect
             const centerX = gameState.ball.x;
             const centerY = gameState.ball.y;
             const radius = gameState.ball.radius;
@@ -590,7 +660,7 @@
             const sizeFactor = 0.1 + (0.9 * (1 - distanceFromCenter / maxDistance)); // 0.1 to 1.0 for even more dramatic effect
             const ballRadius = radius * sizeFactor;
 
-            // Create radial gradient for 3D effect
+            // Create TRON-like radial gradient with neon colors
             const ballGradient = ctx.createRadialGradient(
                 centerX - ballRadius * 0.3,
                 centerY - ballRadius * 0.3,
@@ -599,8 +669,17 @@
                 centerY,
                 ballRadius
             );
-            ballGradient.addColorStop(0, '#ecf0f1');
-            ballGradient.addColorStop(1, '#bdc3c7');
+
+            // TRON-style colors - bright neon cyan with glow effect
+            ballGradient.addColorStop(0, '#00ffff');  // Bright cyan center
+            ballGradient.addColorStop(0.7, '#00bfff');  // Blue middle
+            ballGradient.addColorStop(1, '#0066cc');   // Dark blue edge
+
+            // Draw glow effect first (larger circle with low opacity)
+            ctx.fillStyle = 'rgba(0, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, ballRadius * 1.5, 0, Math.PI * 2);
+            ctx.fill();
 
             // Draw ball with gradient
             ctx.fillStyle = ballGradient;
@@ -608,11 +687,19 @@
             ctx.arc(centerX, centerY, ballRadius, 0, Math.PI * 2);
             ctx.fill();
 
-            // Draw highlight for 3D effect
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            // Draw highlight for TRON effect
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
             ctx.beginPath();
             ctx.arc(centerX - ballRadius * 0.3, centerY - ballRadius * 0.3, ballRadius * 0.4, 0, Math.PI * 2);
             ctx.fill();
+
+            // Add pulse effect for energy
+            const pulseSize = ballRadius * (1 + Math.sin(Date.now() / 100) * 0.1);
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, pulseSize, 0, Math.PI * 2);
+            ctx.stroke();
 
             // Draw pause message if paused
             if (gameState.isPaused) {
@@ -630,6 +717,79 @@
                 ctx.font = '16px Arial';
                 ctx.textAlign = 'center';
                 ctx.fillText('BOOST LOW', canvas.width/2, 20);
+            }
+        }
+
+        // Draw TRON-style grid pattern
+        function drawTronGrid() {
+            const gridSize = 40;
+            const opacity = 0.05;
+
+            // Draw main grid lines with varying opacity for depth effect
+            ctx.strokeStyle = 'rgba(0, 255, 255, ' + opacity + ')';
+            ctx.lineWidth = 1;
+
+            // Draw vertical lines
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+
+            // Draw horizontal lines
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Add subtle animation to grid with more pronounced effect
+            const time = Date.now() / 1000;
+            const offset = Math.sin(time * 0.5) * 10;
+
+            // Draw animated diagonal lines with varying opacity
+            for (let i = 0; i < 25; i++) {
+                const x = (i * 40 + offset) % (canvas.width + 80);
+                ctx.strokeStyle = 'rgba(0, 255, 255, ' + (opacity * 0.7) + ')';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x, -40);
+                ctx.lineTo(x - 40, canvas.height + 40);
+                ctx.stroke();
+            }
+
+            // Draw a subtle glowing center line
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.3)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+
+            // Add field border glow
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.1)';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+
+            // Add a subtle background gradient for depth
+            const bgGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            bgGradient.addColorStop(0, 'rgba(0, 10, 20, 0.8)');
+            bgGradient.addColorStop(1, 'rgba(0, 0, 10, 0.9)');
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Add some moving light streaks for TRON effect
+            const streakCount = 5;
+            for (let i = 0; i < streakCount; i++) {
+                const x = (time * 20 + i * 100) % (canvas.width + 200) - 100;
+                ctx.strokeStyle = 'rgba(0, 255, 255, ' + (0.1 + Math.sin(time + i) * 0.05) + ')';
+                ctx.lineWidth = 1 + Math.sin(time * 2 + i) * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x + 50, canvas.height);
+                ctx.stroke();
             }
         }
 
@@ -666,6 +826,79 @@
             }
 
             requestAnimationFrame(gameLoop);
+        }
+
+        // Draw TRON-style grid pattern
+        function drawTronGrid() {
+            const gridSize = 40;
+            const opacity = 0.05;
+
+            // Draw main grid lines with varying opacity for depth effect
+            ctx.strokeStyle = 'rgba(0, 255, 255, ' + opacity + ')';
+            ctx.lineWidth = 1;
+
+            // Draw vertical lines
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+
+            // Draw horizontal lines
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Add subtle animation to grid with more pronounced effect
+            const time = Date.now() / 1000;
+            const offset = Math.sin(time * 0.5) * 10;
+
+            // Draw animated diagonal lines with varying opacity
+            for (let i = 0; i < 25; i++) {
+                const x = (i * 40 + offset) % (canvas.width + 80);
+                ctx.strokeStyle = 'rgba(0, 255, 255, ' + (opacity * 0.7) + ')';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x, -40);
+                ctx.lineTo(x - 40, canvas.height + 40);
+                ctx.stroke();
+            }
+
+            // Draw a subtle glowing center line
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.3)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+
+            // Add field border glow
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.1)';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+
+            // Add a subtle background gradient for depth
+            const bgGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            bgGradient.addColorStop(0, 'rgba(0, 10, 20, 0.8)');
+            bgGradient.addColorStop(1, 'rgba(0, 0, 10, 0.9)');
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Add some moving light streaks for TRON effect
+            const streakCount = 5;
+            for (let i = 0; i < streakCount; i++) {
+                const x = (time * 20 + i * 100) % (canvas.width + 200) - 100;
+                ctx.strokeStyle = 'rgba(0, 255, 255, ' + (0.1 + Math.sin(time + i) * 0.05) + ')';
+                ctx.lineWidth = 1 + Math.sin(time * 2 + i) * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x + 50, canvas.height);
+                ctx.stroke();
+            }
         }
 
         // Start the game
